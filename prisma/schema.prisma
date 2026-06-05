@@ -1,0 +1,51 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomName {
+  limbo
+  lust
+  gluttony
+  greed
+  anger
+  heresy
+  @@map("room_name")
+}
+
+enum Status {
+  booked
+  free
+  @@map("status")
+}
+
+model Booking {
+  id Int @id @default(autoincrement())
+  room Room @relation(fields: [roomName], references: [name])
+  roomName RoomName @map("room_name")
+  startTime DateTime @map("start_time") @db.Timestamptz() @default(now())
+  endTime DateTime @map("end_time") @db.Timestamptz()
+  @@map("booking")
+}
+
+model Room {
+  name RoomName @unique
+  bookings Booking[]
+  maxPeople Int @map("max_people")
+  
+  @@map("room")
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  password String 
+  @@map("user")
+}
